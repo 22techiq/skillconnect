@@ -1,4 +1,4 @@
-const API_BASE = window.SKILLCONNECT_API || "https://YOUR-VERCEL-PROJECT.vercel.app/api";
+const API_BASE = window.SKILLCONNECT_API || "https://22skillconnect.vercel.app/api";
 const $ = s => document.querySelector(s);
 const toast = msg => {const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)};
 const modal = html => {$("#modalContent").innerHTML=html;$("#modalBackdrop").classList.add("show")};
