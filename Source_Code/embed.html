@@ -1,0 +1,94 @@
+<!-- McOwino Universal Project Source Code Purchase Button -->
+<div class="mc-purchase-box">
+  <input id="mcBuyerName" type="text" placeholder="Your full name" autocomplete="name">
+  <input id="mcBuyerEmail" type="email" placeholder="Your email address" autocomplete="email" required>
+  <input id="mcBuyerPhone" type="tel" placeholder="Phone number (optional)" autocomplete="tel">
+  <button id="mcPurchaseButton" type="button">Project Source Code</button>
+  <p id="mcPurchaseMessage" role="status" aria-live="polite"></p>
+</div>
+
+<style>
+.mc-purchase-box{max-width:430px;margin:20px auto;display:grid;gap:12px;font-family:Arial,sans-serif}
+.mc-purchase-box input{box-sizing:border-box;width:100%;padding:14px;border:1px solid #d5dbe3;border-radius:8px;font-size:15px}
+#mcPurchaseButton{border:0;border-radius:8px;padding:15px;background:#102235;color:#fff;font-weight:700;cursor:pointer}
+#mcPurchaseButton:disabled{opacity:.6;cursor:wait}
+#mcPurchaseMessage{text-align:center;font-size:13px}
+</style>
+
+<script>
+(function () {
+  // Change these two values for each website.
+  const PROJECT = { id: "PDFMASTER001", name: "PDFMaster" };
+  const TRACKING_API = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL";
+
+  const button = document.getElementById("mcPurchaseButton");
+  const message = document.getElementById("mcPurchaseMessage");
+  if (!button || !message) return;
+
+  button.addEventListener("click", function () {
+    const name = document.getElementById("mcBuyerName").value.trim();
+    const email = document.getElementById("mcBuyerEmail").value.trim();
+    const phone = document.getElementById("mcBuyerPhone").value.trim();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      message.textContent = "Enter a valid email address.";
+      return;
+    }
+    if (!/^https:\/\/|^http:\/\//i.test(TRACKING_API) ||
+        TRACKING_API.indexOf("PASTE_") >= 0) {
+      message.textContent = "Purchase service is not configured.";
+      return;
+    }
+
+    // Open synchronously during the click to avoid popup blockers.
+    const target = "McOwinoCheckout_" + Date.now();
+    const popup = window.open("about:blank", target);
+    if (!popup) {
+      message.textContent = "Allow popups to continue to checkout.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Preparing checkout...";
+    message.textContent = "Registering your purchase...";
+
+    const fields = {
+      action: "createOrder",
+      projectId: PROJECT.id,
+      projectName: PROJECT.name,
+      siteUrl: location.origin,
+      pageUrl: location.href,
+      pageTitle: document.title,
+      referrer: document.referrer,
+      name: name,
+      email: email,
+      phone: phone,
+      userAgent: navigator.userAgent
+    };
+
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = TRACKING_API;
+    form.target = target;
+    form.style.display = "none";
+
+    Object.keys(fields).forEach(function (key) {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = key;
+      input.value = fields[key];
+      form.appendChild(input);
+    });
+
+    document.body.appendChild(form);
+    form.submit();
+    setTimeout(function () { form.remove(); }, 1500);
+
+    // The user completes payment in the popup. Re-enable the original button.
+    setTimeout(function () {
+      button.disabled = false;
+      button.textContent = "Project Source Code";
+    }, 8000);
+  });
+})();
+</script>
